@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "application",
+    "name": "Pando Loop",
     "slug": "application",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/pando-loop-concept-8c-bg-square-round.png",
     "scheme": "application",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
