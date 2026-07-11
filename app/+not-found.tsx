@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 2,
+    boxShadow: "0 2px 2px rgba(0,0,0,0.15)",
   },
   buttonText: {
     color: "#fff",

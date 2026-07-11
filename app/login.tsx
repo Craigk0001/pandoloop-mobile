@@ -1,51 +1,57 @@
+import { fetchAccount } from "@/store/accountSlice";
+import { login } from "@/store/authSlice";
+import { Link, useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ImageBackground, StyleSheet,
-  TextInput,
   Text,
-  TouchableOpacity, Pressable,
-  View,
+  TextInput,
+  TouchableOpacity,
+  View
 } from "react-native";
 import { useDispatch } from "react-redux";
-import { useState, useContext } from "react";
-import { Link, useRouter } from "expo-router";
-import { loginAction } from "@/store/authSlice";
 
-import logoImage from "@/assets/images/pando-loop-c-300.png"
+import logoImage from "@/assets/images/pando-loop-c-300.png";
 
-const login = () => {
+const loginAction = () => {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  const [showPassword, setShowPassword] = useState(false);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
   const [error, setError] = useState("");
-  
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const handleLogin = async () => {
     setError("");
+    setEmailError("");
     if (!email || !password) {
-      setError("All fields are required");
+      if (!email) {
+        setEmailError("Please enter an email.");
+      }
+      if (!password) {
+        setPasswordError("Please enter a password.");
+      }
       return;
     }
 
-    const response = await fetch("http://172.23.144.1:8001/api/v1/auth/login/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
+    const resultAction = await dispatch(login({ email, password }));
 
-    const data = await response.json();
+    await dispatch(fetchAccount());
 
-    console.log(data)
-    console.log(data.access)
-    console.log(data.refresh)
-
-    if (!response.ok) {
-      throw new Error(data?.detail || "Invalid login");
+    if (login.fulfilled.match(resultAction)) {
+      router.replace("/");
+    } else {
+      console.log("resultAction")
+      console.log(resultAction)
+      const payload = resultAction.payload;
+      console.log(payload)
+      alert(payload?.detail || "Login failed");
     }
-
-    dispatch(loginAction());
-    router.replace("/");
   };
 
   return (
@@ -61,22 +67,36 @@ const login = () => {
           Login
         </Text>
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? <Text style={styles.formError}>{error}</Text> : null}
 
         <TextInput
           placeholder="Enter your email..."
           style={styles.input}
           value={email}
           onChangeText={(text) => setEmail(text)}
+          autoCapitalize="none"
+          keyboardType="email-address"
         />
+        {emailError ? <Text style={styles.error}>{emailError}</Text> : null}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          value={password}
-          onChangeText={(text) => setPassword(text)}
-          secureTextEntry
-        />
+
+        <View style={{ position: "relative" }}>
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            value={password}
+            onChangeText={(text) => setPassword(text)}
+            secureTextEntry={!showPassword}
+          />
+          <TouchableOpacity
+            onPress={() => setShowPassword(!showPassword)}
+            style={styles.showButton}
+          >
+            <Text>{showPassword ? "Hide" : "Show"}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {passwordError ? <Text style={styles.error}>{passwordError}</Text> : null}
 
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
@@ -119,8 +139,17 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     borderRadius: 10,
     padding: 14,
-    marginBottom: 12,
+    marginTop: 12,
     fontSize: 16,
+  },
+  showButton: {
+    position: "absolute",
+    right: 14,
+    top: 14,
+    paddingTop: 14,
+    paddingRight: 4,
+    paddingBottom: 14,
+    paddingLeft: 4,
   },
   button: {
     backgroundColor: "black",
@@ -139,11 +168,22 @@ const styles = StyleSheet.create({
     color: "#2a6bff",
     fontSize: 15,
   },
-  error: {
+  formError: {
     color: "crimson",
     textAlign: "center",
-    marginBottom: 15,
+    marginTop: 5,
+    paddingTop: 5,
+    paddingBottom: 5,
+    borderColor: "crimson",
+    borderStyle: "solid",
+    borderRadius: 3,
+    borderWidth: 1,
+  },
+  error: {
+    color: "crimson",
+    textAlign: "left",
+    marginTop: 5,
   },
 });
 
-export default login;
+export default loginAction;

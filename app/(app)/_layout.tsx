@@ -1,48 +1,75 @@
-import {Slot, Redirect, Tabs} from 'expo-router'
-import { useContext } from 'react'
-import { useSelector } from "react-redux";
-import { RootState } from "@/store";
+import { Tabs } from "expo-router";
 
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { HapticTab } from "@/components/haptic-tab";
+import { Colors } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 
-
-export default function AppLayout(){
-    const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
-
-    // if (!authState.isReady) {
-    //     return null
-    // }
-
-    if (!isLoggedIn) {
-        <Redirect href="/login"/>
-    }
-    const colorScheme = useColorScheme();
-    return <Tabs
+export default function AppLayout() {
+  const colorScheme = useColorScheme() ?? "light";
+  console.log("[AppLayout]");
+  return (
+    <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        tabBarInactiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: Colors[colorScheme].tabIconSelected,
+        tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
+        tabBarStyle: {
+          backgroundColor: Colors[colorScheme].background,
+          borderTopColor: colorScheme === "dark" ? "#333" : "#ddd",
+          height: 50,
+          paddingBottom: 0,
+        },
         headerShown: false,
-        headerTitleAlign: 'center',
+        headerTitleAlign: "center",
         tabBarButton: HapticTab,
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: "Home",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 size={24} name="home" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="(property-management)"
+        options={{
+          title: "Properties",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 size={24} name="search-location" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="(key-management)"
+        options={{
+          title: "Keys",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 size={24} name="key" color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
-          title: 'Account',
-          tabBarIcon: ({ color }) => <FontAwesome5 size={24} name="user" color={color} />,
+          title: "Account",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 size={24} name="user" color={color} />
+          ),
         }}
       />
     </Tabs>
-    // return !isLoggedIn ? <Redirect  href="/login"/> : <Slot/>
+  );
+  // return !isLoggedIn ? <Redirect  href="/login"/> : <Slot/>
 }
+
+// import { Text } from 'react-native';
+
+// console.log('LAYOUT FILE LOADED');
+
+// export default function RootLayout() {
+//   console.log('ROOT LAYOUT RENDER');
+//   return <Text>Hello from layout</Text>;
+// }

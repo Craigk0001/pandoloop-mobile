@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ImageBackground, View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useDispatch } from "react-redux";
 import { loginAction } from "@/store/authSlice";
 
@@ -8,28 +8,95 @@ import logoImage from "@/assets/images/pando-loop-c-300.png"
 
 export default function Register() {
   const dispatch = useDispatch();
-
+  const router = useRouter();
+  
   const [email, setEmail] = useState("");
-  const [pw, setPw] = useState("");
-  const [confirmPw, setConfirmPw] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [username, setUsername] = useState("");
+
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
-  function handleRegister() {
+  const handleRegister = async () => {
     setError("");
-
-    if (!email || !pw || !confirmPw) {
-      setError("All fields are required");
+    setEmailError("");
+    setConfirmPasswordError("");
+    setPasswordError("");
+    if (!email || !password || !confirmPassword) {
+      if (!email) {
+        setEmailError("Please enter an email.");
+      }
+      if (!password) {
+        setPasswordError("Please enter a password.");
+      }
+      if (!confirmPassword) {
+        setConfirmPasswordError("Please confirm your password.");
+      }
       return;
     }
-    if (pw !== confirmPw) {
-      setError("Passwords do not match");
+    if (password !== confirmPassword) {
+      setConfirmPasswordError("Your passwords do not match.");
       return;
     }
 
-    // Here you'd normally call your API to create the user
-    // If successful:
-    dispatch(loginAction()); // update redux state → persistent
-    router.replace("/(app)");
+    const response = await fetch("http://192.168.1.137:8001/api/v1/auth/register/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: email,
+        email: email,
+        password1: password,
+        password2: confirmPassword,
+      })
+    });
+
+    const data = await response.json();
+
+    console.log(data)
+    console.log(data.key)
+
+    console.log(response)
+    if (!response.ok) {
+      setError("Invalid login")
+      if (data.email) {
+        setEmailError(data.email)
+      }
+      if (data.password1) {
+        setPasswordError(data.password1)
+      }
+      if (data.password2) {
+        setConfirmPasswordError(data.password2)
+      }
+
+      // throw new Error(data?.detail || "Invalid login");
+    } else {
+      console.log("FINE?")
+
+      const loginResponse = await fetch("http://192.168.1.137:8001/api/v1/auth/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      });
+
+      const loginData = await loginResponse.json();
+
+      if (loginResponse.ok) {
+        console.log("JWT tokens:", loginData);
+
+        // loginData = { access, refresh }
+        dispatch(loginAction());
+        router.replace("/");
+      } else {
+        setError("Registered, but login failed.");
+      }
+    }
+
   }
 
   return (
@@ -42,7 +109,7 @@ export default function Register() {
       <Text style={styles.brand}>Pando Loop</Text>
       <Text style={styles.headline}>Create Account</Text>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.formError}>{error}</Text> : null}
 
       <TextInput
         placeholder="Email"
@@ -51,22 +118,25 @@ export default function Register() {
         onChangeText={setEmail}
         style={styles.input}
       />
+      {emailError ? <Text style={styles.error}>{emailError}</Text> : null}
 
       <TextInput
         placeholder="Password"
-        value={pw}
-        onChangeText={setPw}
+        value={password}
+        onChangeText={setPassword}
         secureTextEntry
         style={styles.input}
       />
+      {passwordError ? <Text style={styles.error}>{passwordError}</Text> : null}
 
       <TextInput
         placeholder="Confirm Password"
-        value={confirmPw}
+        value={confirmPassword}
         secureTextEntry
-        onChangeText={setConfirmPw}
+        onChangeText={setConfirmPassword}
         style={styles.input}
       />
+      {confirmPasswordError ? <Text style={styles.error}>{confirmPasswordError}</Text> : null}
 
       <Pressable onPress={handleRegister} style={styles.button}>
         <Text style={styles.buttonText}>Sign Up</Text>
@@ -109,7 +179,7 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     borderRadius: 10,
     padding: 14,
-    marginBottom: 12,
+    marginTop: 12,
     fontSize: 16,
   },
   button: {
@@ -130,9 +200,20 @@ const styles = StyleSheet.create({
     color: "#2a6bff",
     fontSize: 15,
   },
-  error: {
+  formError: {
     color: "crimson",
     textAlign: "center",
-    marginBottom: 15,
+    marginTop: 5,
+    paddingTop: 5,
+    paddingBottom: 5,
+    borderColor: "crimson",
+    borderStyle: "solid",
+    borderRadius: 3,
+    borderWidth: 1,
+  },
+  error: {
+    color: "crimson",
+    textAlign: "left",
+    marginTop: 5,
   },
 });

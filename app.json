@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Pando Loop",
-    "slug": "application",
+    "slug": "pando-loop-agents-dev",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/pando-loop-concept-8c-bg-square-round.png",
@@ -14,12 +14,13 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/icons/android-prod.png",
+        "backgroundImage": "./assets/images/icons/android-prod.png",
+        "monochromeImage": "./assets/images/icons/splash-icon.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.pandoloopagentsdev"
     },
     "web": {
       "output": "static",
@@ -38,11 +39,22 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "appEnv": "local",
+      "apiBaseUrl": "http://192.168.1.137:8002",
+      "appVersion": "1.0.0",
+      "appType": "agent",
+      "eas": {
+        "projectId": "5a6664bd-45f1-4ec3-937f-075f9740ff58"
+      }
+    },
+    "owner": "pando-loop"
   }
 }

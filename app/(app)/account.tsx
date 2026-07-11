@@ -1,28 +1,73 @@
 
 
-import { StyleSheet, TouchableOpacity } from "react-native";
-import { useState, useContext } from "react";
-import { Image } from "expo-image";
+import ClientSelector from "@/components/client-selector";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Collapsible } from "@/components/ui/collapsible";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Fonts } from "@/constants/theme";
-import { AuthContext } from "../context/AuthContext";
-import { useDispatch } from "react-redux";
+import { RootState } from "@/store";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { logoutAction } from "@/store/authSlice";
+import { useEffect, useState } from "react";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+
+import { logoutThunk } from "@/store/authSlice";
+import { apiFetch } from "@/utils/apiClient";
+
 
 export default function AccountScreen() {
-  const authContext = useContext(AuthContext)
+  const [profile, setProfile] = useState<{
+    email?: string;
+    first_name?: string;
+    last_name?: string;
+    clients?: [];
+  } | null>(null);
+
   const dispatch = useDispatch();
   const router = useRouter();
+  const access = useSelector((s: RootState) => s.auth.access);
+  const refresh = useSelector((s: RootState) => s.auth.refresh);
+  const user = useSelector((s: RootState) => s.auth.user);
+  const first_name = useSelector((s: RootState) => s.account.first_name);
+  const last_name = useSelector((s: RootState) => s.account.last_name);
+  const clients = useSelector((s: RootState) => s.account.clients);
+  const selected = useSelector((s: RootState) => s.account.selectedClient);
 
-  const submitLogout = () => {
-    dispatch(logoutAction());
+  console.log("STATE")
+  console.log(access)
+  console.log(refresh)
+  console.log(user)
+  console.log(first_name)
+  console.log(last_name)
+  console.log(clients)
+  console.log(selected)
+
+  const handleLogout = async () => {
+    // const resultAction = await dispatch(logout({ email, password }));
+
+    await dispatch(logoutThunk({ refresh }));
+
     router.replace("/login");
   };
+
+  async function getProfile() {
+    const res = await apiFetch("/api/v1/me/");
+    if (res.ok) {
+      const data = await res.json();
+      setProfile(data);
+      console.log(data);
+      return data
+    } else {
+      console.log("Error", res.status);
+    }
+  }
+
+  useEffect(() => {
+    getProfile();
+  }, []);
 
   return (
     <ParallaxScrollView
@@ -55,12 +100,17 @@ export default function AccountScreen() {
       <Collapsible title="Profile Information" defaultOpen>
         <ThemedText>
           <ThemedText type="defaultSemiBold">Email:</ThemedText>{" "}
-          {authContext?.email}
+          {profile?.email}
         </ThemedText>
 
         <ThemedText>
-          <ThemedText type="defaultSemiBold">Name:</ThemedText>{" "}
-          {authContext?.name ?? "Not set"}
+          <ThemedText type="defaultSemiBold">First name:</ThemedText>{" "}
+          {first_name ?? "Not set"}
+        </ThemedText>
+
+        <ThemedText>
+          <ThemedText type="defaultSemiBold">Last name:</ThemedText>{" "}
+          {last_name ?? "Not set"}
         </ThemedText>
 
         <Image
@@ -72,6 +122,9 @@ export default function AccountScreen() {
       {/* SETTINGS */}
       <Collapsible title="Settings">
         <ThemedText>Manage how your account behaves.</ThemedText>
+        
+        <ClientSelector />
+
         <ThemedText>- Notifications</ThemedText>
         <ThemedText>- Security</ThemedText>
         <ThemedText>- Connected apps</ThemedText>
@@ -85,7 +138,7 @@ export default function AccountScreen() {
       </Collapsible>
 
       {/* LOGOUT */}
-      <TouchableOpacity style={styles.logoutButton} onPress={submitLogout}>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
         <ThemedText style={styles.logoutText}>Logout</ThemedText>
       </TouchableOpacity>
     </ParallaxScrollView>
