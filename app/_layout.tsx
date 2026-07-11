@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useAppUpdates } from "@/hooks/use-update-checker";
 import { persistor, RootState, store } from "@/store";
-import { Stack, Redirect } from "expo-router";
+import { Stack, Redirect, useSegments } from "expo-router";
 import { Text } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -11,22 +11,54 @@ import { PersistGate } from "redux-persist/integration/react";
 // export const unstable_settings = {
 //   anchor: "(tabs)",
 // };
-export const unstable_settings = {
-  initialRouteName: '(app)', 
-};
+// export const unstable_settings = {
+//   // initialRouteName: '(app)',
+//   initialRouteName: 'login',
+// };
 
 const InitialLayout = () => {
+  const segments = useSegments();
+  console.log("segments =", segments);
+
   const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
   
+  console.log("isLoggedIn =", isLoggedIn);
+
   // useEffect(() => {
   console.log('[InitialLayout] pre update checks.');
-  useAppUpdates();
+  // useAppUpdates();
   console.log('[InitialLayout] post update checks.');
   // }, []);
+
+  // if (!isLoggedIn) {
+  //   return <Redirect href="/login" />;
+  // }
 
   // if (isLoggedIn) {
   //   return <Redirect href="/(app)" />;
   // }
+
+  console.log("Not redirected.");
+
+  // return (
+  //   <Stack screenOptions={{ headerShown: false }}>
+  //       <Stack.Screen name="login" />
+  //   </Stack>
+  // );
+
+  // return (
+  //   <Text style={{ color: "white" }}>
+  //       Hello
+  //   </Text>
+  // );
+
+  // return (
+  //   <Stack screenOptions={{ headerShown: false }}>
+  //     <Stack.Screen name="login" />
+  //     <Stack.Screen name="register" />
+  //     <Stack.Screen name="(app)" />
+  //   </Stack>
+  // );
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -39,6 +71,7 @@ const InitialLayout = () => {
       </Stack.Protected>
     </Stack>
   );
+  
   // return (
   //   <Stack screenOptions={{ headerShown: false }}>
   //     <Stack.Screen name="login" options={{ headerShown: false }} />

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ImageBackground, View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { Link, useRouter } from "expo-router";
 import { useDispatch } from "react-redux";
-import { loginAction } from "@/store/authSlice";
+import { LoginAction } from "@/store/authSlice";
 
 import logoImage from "@/assets/images/pando-loop-c-300.png"
 
@@ -90,7 +90,7 @@ export default function Register() {
         console.log("JWT tokens:", loginData);
 
         // loginData = { access, refresh }
-        dispatch(loginAction());
+        dispatch(LoginAction());
         router.replace("/");
       } else {
         setError("Registered, but login failed.");

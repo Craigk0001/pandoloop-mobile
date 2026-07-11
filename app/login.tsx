@@ -13,7 +13,7 @@ import { useDispatch } from "react-redux";
 
 import logoImage from "@/assets/images/pando-loop-c-300.png";
 
-const loginAction = () => {
+const LoginAction = () => {
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -41,10 +41,11 @@ const loginAction = () => {
 
     const resultAction = await dispatch(login({ email, password }));
 
-    await dispatch(fetchAccount());
+    // await dispatch(fetchAccount());
 
     if (login.fulfilled.match(resultAction)) {
-      router.replace("/");
+      await dispatch(fetchAccount());
+      router.replace("/(app)");
     } else {
       console.log("resultAction")
       console.log(resultAction)
@@ -186,4 +187,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default loginAction;
+export default LoginAction;
